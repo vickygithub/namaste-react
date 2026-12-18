@@ -1,21 +1,13 @@
 import React, { useState } from "react";
-import resList from "../utils/mockData";
-
-const filters = [
-    { label: "All", apply: (list) => list },
-    { label: "Top Rated", apply: (list) => list.filter((res) => res.rating > 4.3) },
-    {
-        label: "Fast Delivery",
-        // deliveryTime is a string like "25–30", so compare the upper limit
-        apply: (list) => list.filter((res) => parseInt(res.deliveryTime.split("–")[1]) <= 25),
-    },
-    { label: "Pure Veg", apply: (list) => list.filter((res) => res.isVeg) },
-    { label: "Offers", apply: (list) => list.filter((res) => res.offer.includes("% OFF")) },
-];
+import { filters } from "../utils/filters";
 
 const Search = (props) => {
-    const {setList} = props;
-    const [activeFilter, setActiveFilter] = useState("All");
+    const { activeFilter, onFilterChange, onSearch } = props;
+    const [searchText, setSearchText] = useState("");
+
+    const handleSearch = () => {
+        onSearch(searchText);
+    };
 
     return (
         <div className="search">
@@ -25,18 +17,20 @@ const Search = (props) => {
                     className="search-input"
                     type="text"
                     placeholder="Search for restaurants, cuisines or dishes..."
+                    value={searchText}
+                    onChange={(e) => setSearchText(e.target.value)}
+                    onKeyDown={(e) => {
+                        if (e.key === "Enter") handleSearch();
+                    }}
                 />
-                <button className="search-btn">Search</button>
+                <button className="search-btn" onClick={handleSearch}>Search</button>
             </div>
             <div className="search-filters">
                 {filters.map((filter) => (
                     <button
                         key={filter.label}
                         className={`filter-chip ${activeFilter === filter.label ? "active" : ""}`}
-                        onClick={() => {
-                            setActiveFilter(filter.label);
-                            setList(filter.apply(resList));
-                        }}
+                        onClick={() => onFilterChange(filter.label)}
                     >
                         {filter.label}
                     </button>
